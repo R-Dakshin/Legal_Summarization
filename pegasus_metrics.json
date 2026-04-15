@@ -1,0 +1,12 @@
+{
+  "model": "PEGASUS (google/pegasus-large)",
+  "metrics": {
+    "rouge1": 0.5833,
+    "rouge2": 0.4545,
+    "rougeL": 0.5833,
+    "bleu": 0.0013,
+    "bertscore_precision": 0.7094,
+    "bertscore_recall": 0.8053,
+    "bertscore_f1": 0.7543
+  }
+}

@@ -1,0 +1,2 @@
+model,rouge1,rouge2,rougeL,bleu,bertscore_precision,bertscore_recall,bertscore_f1
+Legal-BERT (nlpaueb/legal-bert-base-uncased),0.005,0.0,0.005,0.0,0.2124,0.2582,0.233

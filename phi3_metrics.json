@@ -1,0 +1,12 @@
+{
+  "model": "Phi-3 (microsoft/Phi-3-mini-4k-instruct)",
+  "metrics": {
+    "rouge1": 0.0809,
+    "rouge2": 0.0468,
+    "rougeL": 0.0694,
+    "bleu": 0.0011,
+    "bertscore_precision": 0.2934,
+    "bertscore_recall": 0.7017,
+    "bertscore_f1": 0.4137
+  }
+}

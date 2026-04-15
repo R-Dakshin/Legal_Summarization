@@ -1,0 +1,12 @@
+{
+  "model": "BART (facebook/bart-large-cnn)",
+  "metrics": {
+    "rouge1": 0.3136,
+    "rouge2": 0.2357,
+    "rougeL": 0.3136,
+    "bleu": 0.0,
+    "bertscore_precision": 0.5491,
+    "bertscore_recall": 0.7896,
+    "bertscore_f1": 0.6445
+  }
+}

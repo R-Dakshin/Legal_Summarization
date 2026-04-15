@@ -1,0 +1,39 @@
+# requirements.txt  –  Legal Case Note Generation Pipeline
+# Install with:  pip install -r requirements.txt
+
+# ── core ML ──────────────────────────────────────────────────────────────────
+torch>=2.1.0
+transformers>=4.40.0
+datasets>=2.18.0
+accelerate>=0.28.0
+sentencepiece>=0.1.99   # needed by T5 / PEGASUS tokenizers
+protobuf>=3.20.0
+
+# ── evaluation metrics ───────────────────────────────────────────────────────
+rouge-score>=0.1.2
+nltk>=3.8.1
+bert-score>=0.3.13
+
+# ── data handling ────────────────────────────────────────────────────────────
+pandas>=2.0.0
+numpy>=1.24.0
+
+# ── model-specific extras ────────────────────────────────────────────────────
+# Phi-3 / Gemma / Llama3 / Mistral – no extra package beyond transformers
+
+# PEGASUS tokenizer (uses sentencepiece – already listed above)
+
+# Longformer / LED – already included in transformers
+
+# Legal-BERT – already in transformers (uses BertTokenizer)
+
+# BERTScore backend (auto-downloads bert-base-uncased)
+# no extra install needed beyond bert-score listed above
+
+# ── optional: faster inference ────────────────────────────────────────────────
+# bitsandbytes>=0.42.0   # 4-bit / 8-bit quantisation for large LLMs
+# flash-attn             # FlashAttention-2 (requires CUDA + gcc)
+# peft>=0.9.0            # LoRA / QLoRA fine-tuning
+
+# ── HuggingFace Hub auth (for gated models) ──────────────────────────────────
+huggingface_hub>=0.22.0

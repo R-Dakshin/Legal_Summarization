@@ -1,0 +1,12 @@
+{
+  "model": "T5 (t5-base)",
+  "metrics": {
+    "rouge1": 0.0,
+    "rouge2": 0.0,
+    "rougeL": 0.0,
+    "bleu": 0,
+    "bertscore_precision": 0.3121,
+    "bertscore_recall": 0.2547,
+    "bertscore_f1": 0.2804
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "model": "BERT (bert-base-uncased) + GPT2",
+  "metrics": {
+    "rouge1": 0.0,
+    "rouge2": 0.0,
+    "rougeL": 0.0,
+    "bleu": 0,
+    "bertscore_precision": 0.2027,
+    "bertscore_recall": 0.2209,
+    "bertscore_f1": 0.2114
+  }
+}

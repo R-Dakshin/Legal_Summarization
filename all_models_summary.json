@@ -1,0 +1,12 @@
+[
+  {
+    "model": "Legal-BERT (nlpaueb/legal-bert-base-uncased)",
+    "rouge1": 0.005,
+    "rouge2": 0.0,
+    "rougeL": 0.005,
+    "bleu": 0.0,
+    "bertscore_precision": 0.2124,
+    "bertscore_recall": 0.2582,
+    "bertscore_f1": 0.233
+  }
+]
