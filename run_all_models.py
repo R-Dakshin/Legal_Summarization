@@ -1,14 +1,3 @@
-"""Master runner for all model scripts.
-
-Run every `run_<model>.py` script in sequence and print a combined summary
-of the evaluation metrics saved by each script.
-
-Example:
-    python run_all_models.py --csv clean_data.csv --data_root . --annotator N1 --max_rows 20
-
-If you want to fine-tune trainable models, include `--do_train`.
-"""
-
 from __future__ import annotations
 import argparse
 import csv
@@ -97,19 +86,53 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--annotator", default="N1", choices=["N1", "N2", "N3", "N4"])
     parser.add_argument("--max_rows", type=int, default=None)
     parser.add_argument("--max_new_tokens", type=int, default=256)
-    parser.add_argument("--do_train", action="store_true", help="Fine-tune trainable models before evaluation.")
+    parser.add_argument(
+        "--do_train",
+        action="store_true",
+        help="Fine-tune trainable models before evaluation.",
+    )
     parser.add_argument("--epochs", type=int, default=3)
     parser.add_argument("--batch_size", type=int, default=4)
-    parser.add_argument("--force", action="store_true", help="Force rerun of scripts even if metrics already exist.")
-    parser.add_argument("--summary_json", default="all_models_summary.json", help="Path to save the combined summary JSON.")
-    parser.add_argument("--summary_csv", default="all_models_summary.csv", help="Path to save the combined summary CSV.")
-    parser.add_argument("--only", nargs="+", default=None, help="Run only these model names.")
-    parser.add_argument("--skip", nargs="+", default=None, help="Skip these model names.")
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help="Force rerun of scripts even if metrics already exist.",
+    )
+    parser.add_argument(
+        "--summary_json",
+        default="all_models_summary.json",
+        help="Path to save the combined summary JSON.",
+    )
+    parser.add_argument(
+        "--summary_csv",
+        default="all_models_summary.csv",
+        help="Path to save the combined summary CSV.",
+    )
+    parser.add_argument(
+        "--only", nargs="+", default=None, help="Run only these model names."
+    )
+    parser.add_argument(
+        "--skip", nargs="+", default=None, help="Skip these model names."
+    )
     return parser.parse_args()
 
 
-def run_script(script_path: str, args: argparse.Namespace, trainable: bool, enable_train: bool = True) -> bool:
-    cmd = [sys.executable, script_path, "--csv", args.csv, "--data_root", args.data_root, "--annotator", args.annotator]
+def run_script(
+    script_path: str,
+    args: argparse.Namespace,
+    trainable: bool,
+    enable_train: bool = True,
+) -> bool:
+    cmd = [
+        sys.executable,
+        script_path,
+        "--csv",
+        args.csv,
+        "--data_root",
+        args.data_root,
+        "--annotator",
+        args.annotator,
+    ]
     if args.max_rows is not None:
         cmd.extend(["--max_rows", str(args.max_rows)])
     if args.max_new_tokens is not None:
@@ -117,7 +140,6 @@ def run_script(script_path: str, args: argparse.Namespace, trainable: bool, enab
     if enable_train and args.do_train and trainable:
         cmd.append("--do_train")
         cmd.extend(["--epochs", str(args.epochs), "--batch_size", str(args.batch_size)])
-
     print(f"\n[MASTER] Running {os.path.basename(script_path)}")
     env = os.environ.copy()
     root_dir = os.path.dirname(os.path.abspath(__file__))
@@ -126,7 +148,9 @@ def run_script(script_path: str, args: argparse.Namespace, trainable: bool, enab
     )
     result = subprocess.run(cmd, cwd=root_dir, env=env)
     if result.returncode != 0:
-        print(f"[MASTER] ERROR: {os.path.basename(script_path)} exited with {result.returncode}")
+        print(
+            f"[MASTER] ERROR: {os.path.basename(script_path)} exited with {result.returncode}"
+        )
         return False
     return True
 
@@ -147,7 +171,6 @@ def print_summary(table: List[Dict[str, object]]) -> None:
     if not table:
         print("[MASTER] No metrics were loaded.")
         return
-
     headers = ["Model", "ROUGE-1", "ROUGE-2", "ROUGE-L", "BLEU", "BERTScore-F1"]
     row_format = "{:<18} {:>8} {:>8} {:>8} {:>8} {:>13}"
     print("\n" + "=" * 70)
@@ -176,12 +199,19 @@ def format_metric(value: object) -> str:
 def save_summary(table: List[Dict[str, object]], json_path: str, csv_path: str) -> None:
     if not table:
         return
-
     with open(json_path, "w", encoding="utf-8") as f:
         json.dump(table, f, indent=2)
     print(f"[MASTER] Summary saved to {json_path}")
-
-    headers = ["model", "rouge1", "rouge2", "rougeL", "bleu", "bertscore_precision", "bertscore_recall", "bertscore_f1"]
+    headers = [
+        "model",
+        "rouge1",
+        "rouge2",
+        "rougeL",
+        "bleu",
+        "bertscore_precision",
+        "bertscore_recall",
+        "bertscore_f1",
+    ]
     with open(csv_path, "w", encoding="utf-8", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=headers)
         writer.writeheader()
@@ -194,54 +224,59 @@ def main() -> None:
     args = parse_args()
     selected = []
     model_names = [m["name"] for m in MODEL_SCRIPTS]
-
     if args.only:
         selected = [name for name in args.only if name in model_names]
     else:
         selected = list(model_names)
     if args.skip:
         selected = [name for name in selected if name not in args.skip]
-
     if not selected:
         print("[MASTER] No models selected.")
         return
-
     summary: List[Dict[str, object]] = []
     root_dir = os.path.dirname(os.path.abspath(__file__))
     for entry in MODEL_SCRIPTS:
         if entry["name"] not in selected:
             continue
-        if args.do_train and not entry["trainable"]:
-            print(f"[MASTER] Skipping training for non-trainable model {entry['name']}.")
-
+        if args.do_train and (not entry["trainable"]):
+            print(
+                f"[MASTER] Skipping training for non-trainable model {entry['name']}."
+            )
         script_path = os.path.join(root_dir, entry["script"])
         metrics_path = os.path.join(root_dir, entry["metrics"])
         if not os.path.exists(script_path):
             print(f"[MASTER] ERROR: script not found: {script_path}")
             continue
-
-        if os.path.exists(metrics_path) and not args.force:
-            print(f"[MASTER] Skipping {entry['name']} because metrics already exist: {metrics_path}")
-        else:
-            if not run_script(script_path, args, trainable=entry["trainable"], enable_train=entry["trainable"]):
-                if args.do_train and entry["trainable"]:
-                    print(f"[MASTER] Training failed for {entry['name']}; retrying inference-only run.")
-                    if not run_script(script_path, args, trainable=entry["trainable"], enable_train=False):
-                        continue
-                else:
+        if os.path.exists(metrics_path) and (not args.force):
+            print(
+                f"[MASTER] Skipping {entry['name']} because metrics already exist: {metrics_path}"
+            )
+        elif not run_script(
+            script_path,
+            args,
+            trainable=entry["trainable"],
+            enable_train=entry["trainable"],
+        ):
+            if args.do_train and entry["trainable"]:
+                print(
+                    f"[MASTER] Training failed for {entry['name']}; retrying inference-only run."
+                )
+                if not run_script(
+                    script_path, args, trainable=entry["trainable"], enable_train=False
+                ):
                     continue
-
+            else:
+                continue
         metrics = load_metrics(metrics_path)
         if metrics is None:
             continue
-
         metrics_payload = metrics.get("metrics") if isinstance(metrics, dict) else None
         if not isinstance(metrics_payload, dict):
             print(f"[MASTER] WARNING: invalid metrics structure in {entry['metrics']}")
             continue
-
-        summary.append({"model": metrics.get("model", entry["name"]), **metrics_payload})
-
+        summary.append(
+            {"model": metrics.get("model", entry["name"]), **metrics_payload}
+        )
     summary.sort(key=lambda row: row.get("rouge1") or 0.0, reverse=True)
     print_summary(summary)
     save_summary(summary, args.summary_json, args.summary_csv)

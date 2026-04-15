@@ -1,6 +1,7 @@
 # Python environment folders
 env/
 .venv/
+.ml/
 ENV/
 .ENV/
 .venv
